@@ -1,9 +1,10 @@
 import { Ionicons } from "@expo/vector-icons";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { router } from "expo-router";
+import { Redirect } from "expo-router";
 import { useAuth } from "@/src/auth";
+import { ReplayAppGuide } from "@/src/app-guide";
 import { C, s } from "@/src/theme";
 import type { Role } from "@/src/types";
 
@@ -15,7 +16,6 @@ export default function Login() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  useEffect(() => { if (user && role) router.replace(role === "parent" ? "/parent" : "/driver"); }, [user, role]);
   async function submit() {
     if (busy) return;
     if (!email.trim() || !password) { setError("Enter your approved email and password to continue."); return; }
@@ -35,6 +35,8 @@ export default function Login() {
     } finally { setBusy(false); }
   }
   if (loading) return <View style={[s.safe, s.empty]}><ActivityIndicator color={C.green} /></View>;
+  if (user && role === "parent") return <Redirect href="/parent" />;
+  if (user && role === "driver") return <Redirect href="/driver" />;
   return <SafeAreaView style={s.safe}>
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
       <ScrollView contentContainerStyle={x.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
@@ -62,6 +64,7 @@ export default function Login() {
         {selected === "driver" && <Text style={s.small}>On your first login, an approved driver email is activated with this password.</Text>}
         {error ? <Text accessibilityRole="alert" style={s.error}>{error}</Text> : null}
         <Pressable accessibilityRole="button" accessibilityState={{ disabled: busy }} style={[s.button, x.submit, busy && { opacity: 0.65 }]} onPress={submit} disabled={busy}>{busy ? <ActivityIndicator color={C.white} /> : <><Text style={s.buttonText}>Continue as {selected}</Text><Ionicons name="arrow-forward" size={19} color={C.white} /></>}</Pressable>
+        <ReplayAppGuide />
         <View style={x.footer}><Ionicons name="shield-checkmark-outline" size={14} color={C.muted} /><Text style={x.footerText}>For nursery-approved parents and drivers</Text></View>
       </ScrollView>
     </KeyboardAvoidingView>

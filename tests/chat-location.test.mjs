@@ -3,7 +3,7 @@ import test from "node:test";
 import { createRequire } from "node:module";
 const require = createRequire(import.meta.url);
 const { normalizeChatText, chatMessages } = require("../src/chat-data.ts");
-const { isCoordinate, isSavedLocation, recentLocation } = require("../src/location-data.ts");
+const { isCoordinate, isSavedLocation, recentLocation, busLocation } = require("../src/location-data.ts");
 const { emergencyAlerts } = require("../src/emergency-data.ts");
 const message = overrides => ({ text: "Please pick up Asha", studentId: "STU-001", studentName: "Asha", parentUid: "parent-1", parentName: "Parent", senderUid: "parent-1", senderRole: "parent", createdAt: 1000, ...overrides });
 const point = { lat: 6.9271, lng: 79.8612, updatedAt: 1000000 };
@@ -40,6 +40,28 @@ test("emergencies may reuse only a recent location, never a stale or future bus 
   assert.deepEqual(recentLocation(point, point.updatedAt + 120000), point);
   assert.equal(recentLocation(point, point.updatedAt + 120001), undefined);
   assert.equal(recentLocation({ ...point, updatedAt: point.updatedAt + 30001 }, point.updatedAt), undefined);
+});
+
+test("bus tracking keeps newer GPS fixes and accepts stop updates at the same timestamp", () => {
+  const current = busLocation({ ...point, speed: 20, sharing: true });
+  assert.equal(busLocation({ ...point, lat: 6.8, updatedAt: point.updatedAt - 1 }, current), current);
+  const stopped = busLocation({ ...current, sharing: false }, current);
+  assert.equal(stopped.sharing, false);
+  assert.equal(stopped.updatedAt, current.updatedAt);
+  const moved = busLocation({ ...point, lat: 6.95, updatedAt: point.updatedAt + 3000 }, current);
+  assert.equal(moved.lat, 6.95);
+});
+
+test("invalid bus positions never reach map animations and deleted positions clear the bus", () => {
+  const current = busLocation({ ...point, speed: 20, sharing: true });
+  for (const invalid of [{ ...point, lat: NaN }, { ...point, lng: 181 }, { ...point, updatedAt: "now" }]) {
+    assert.equal(busLocation(invalid, current), current);
+    assert.equal(busLocation(invalid), undefined);
+  }
+  assert.equal(busLocation(null, current), undefined);
+  assert.deepEqual(busLocation({ lat: 0, lng: 0, updatedAt: 0, speed: Infinity, heading: NaN }), {
+    lat: 0, lng: 0, updatedAt: 0, speed: 0, heading: 0, sharing: false,
+  });
 });
 
 test("emergency parsing preserves captured GPS and trusts the route and key from the database path", () => {

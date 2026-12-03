@@ -2,9 +2,9 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as Location from "expo-location";
 import * as TaskManager from "expo-task-manager";
 import { onAuthStateChanged, type User } from "firebase/auth";
-import { ref, set, update } from "firebase/database";
+import { get, ref, update } from "firebase/database";
 import { auth, db } from "./firebase";
-import { beginRouteAutoSave, endRouteAutoSave, maybeSaveAutoRoutePoint } from "./route-auto-save";
+import { maybeSaveAutoRoutePoint, startRouteTrip, stopRouteTrip } from "./route-auto-save";
 
 export const LOCATION_TASK = "little-routes-driver-location";
 const DRIVER_KEY = "little-routes-active-driver";
@@ -18,6 +18,8 @@ async function authenticated(): Promise<User | null> {
 }
 
 async function publish(driverId: string, point: Location.LocationObject) {
+  const status = (await get(ref(db, `tripStatus/${driverId}`))).val();
+  if (status?.active !== true) return;
   const updatedAt = Date.now();
   const location = {
     lat: point.coords.latitude, lng: point.coords.longitude,
@@ -48,12 +50,9 @@ export async function startBackgroundTrip(driverId: string) {
   const background = await Location.requestBackgroundPermissionsAsync();
   if (background.status !== "granted") throw new Error("Select Allow all the time to share GPS in the background.");
   if (await Location.hasStartedLocationUpdatesAsync(LOCATION_TASK)) await Location.stopLocationUpdatesAsync(LOCATION_TASK);
-  const startedAt = Date.now();
-  await set(ref(db, `tripTracks/${driverId}`), null);
-  await beginRouteAutoSave(driverId, startedAt);
-  await AsyncStorage.setItem(DRIVER_KEY, driverId);
   try {
-    await set(ref(db, `tripStatus/${driverId}`), { active: true, startedAt, startedBy: auth.currentUser?.uid || null });
+    await startRouteTrip(driverId, auth.currentUser?.uid);
+    await AsyncStorage.setItem(DRIVER_KEY, driverId);
     await Location.startLocationUpdatesAsync(LOCATION_TASK, {
       accuracy: Location.Accuracy.High, distanceInterval: 0, timeInterval: 3000,
       deferredUpdatesDistance: 0, deferredUpdatesInterval: 3000,
@@ -61,14 +60,13 @@ export async function startBackgroundTrip(driverId: string) {
       activityType: Location.ActivityType.AutomotiveNavigation,
       foregroundService: {
         notificationTitle: "Ilama Preschool trip is active",
-        notificationBody: "Bus GPS is live. Route points are saved every 10 minutes.",
+        notificationBody: "Bus GPS is live. Route points are saved every minute.",
         notificationColor: "#208577", killServiceOnDestroy: false,
       },
     });
   } catch (error) {
     await AsyncStorage.removeItem(DRIVER_KEY);
-    await endRouteAutoSave();
-    await set(ref(db, `tripStatus/${driverId}/active`), false).catch(() => {});
+    await stopRouteTrip(driverId).catch(() => {});
     throw error;
   }
 }
@@ -80,10 +78,5 @@ export async function publishForeground(driverId: string, point: Location.Locati
 export async function stopBackgroundTrip(driverId: string) {
   if (await Location.hasStartedLocationUpdatesAsync(LOCATION_TASK)) await Location.stopLocationUpdatesAsync(LOCATION_TASK);
   await AsyncStorage.removeItem(DRIVER_KEY);
-  await update(ref(db), {
-    [`tripStatus/${driverId}/active`]: false,
-    [`tripStatus/${driverId}/stoppedAt`]: Date.now(),
-    [`liveLocations/${driverId}/sharing`]: false,
-  });
-  await endRouteAutoSave();
+  await stopRouteTrip(driverId);
 }

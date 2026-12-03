@@ -2,14 +2,16 @@
   "cli": { "version": ">= 16.0.0" },
   "build": {
     "development": {
+      "environment": "development",
       "developmentClient": true,
       "distribution": "internal",
       "android": { "buildType": "apk" }
     },
     "preview": {
+      "environment": "preview",
       "distribution": "internal",
       "android": { "buildType": "apk" }
     },
-    "production": { "autoIncrement": true }
+    "production": { "environment": "production", "autoIncrement": true }
   }
 }

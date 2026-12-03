@@ -1,10 +1,10 @@
-import { Ionicons } from "@expo/vector-icons";
 import { equalTo, get, orderByChild, push, query, ref, serverTimestamp, set } from "firebase/database";
 import { useRef, useState } from "react";
-import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { StyleSheet, Text, TextInput, View } from "react-native";
 import { currentGps } from "./current-gps";
 import { db } from "./firebase";
 import { recentLocation } from "./location-data";
+import { SwipeEmergencyAlert } from "./swipe-emergency-alert";
 import { C, s } from "./theme";
 import type { Driver, LiveLocation } from "./types";
 
@@ -38,14 +38,12 @@ export function DriverEmergency({ driverId, live }: { driverId: string; live?: L
   return <View style={[s.card, styles.card]}>
     <Text style={styles.title}>Emergency message</Text><Text style={s.small}>Send an alert and your location to parents on this route.</Text>
     <TextInput accessibilityLabel="Emergency message" style={styles.input} value={text} onChangeText={setText} multiline maxLength={2000} placeholder="Optional: explain what happened…" placeholderTextColor={C.muted} editable={!busy} />
-    <Pressable accessibilityRole="button" disabled={busy} onPress={send} style={[styles.button, busy && { opacity: 0.7 }]}>{busy ? <ActivityIndicator color={C.white} /> : <Ionicons name="warning" size={24} color={C.white} />}<Text style={styles.buttonText}>{busy ? "Sending message & location…" : "Send emergency alert"}</Text></Pressable>
+    <SwipeEmergencyAlert disabled={busy || !driverId} onConfirm={send} />
     {feedback ? <Text accessibilityLiveRegion="polite" style={failed ? s.error : styles.success}>{feedback}</Text> : null}
   </View>;
 }
 const styles = StyleSheet.create({
   card: { borderColor: "#F0D8D2" }, title: { color: "#B4493D", fontSize: 17, fontWeight: "800" },
   input: { minHeight: 75, textAlignVertical: "top", marginTop: 14, padding: 13, borderRadius: 15, backgroundColor: "#FFF5F2", color: C.ink, fontSize: 13, lineHeight: 20 },
-  button: { minHeight: 54, marginTop: 14, padding: 14, backgroundColor: "#D94D43", borderRadius: 17, flexDirection: "row", gap: 10, justifyContent: "center", alignItems: "center" },
-  buttonText: { flexShrink: 1, color: C.white, fontSize: 13, fontWeight: "800" },
   success: { color: C.green, backgroundColor: C.mint, borderRadius: 12, padding: 12, marginTop: 12, fontSize: 12, lineHeight: 19 },
 });

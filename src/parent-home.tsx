@@ -11,6 +11,8 @@ import { isStudentAbsent } from "./attendance";
 import { setStudentAbsence } from "./student-attendance";
 import { useCurrentTime } from "./use-current-time";
 import { destinationLabel } from "./brand";
+import { TripTimer } from "./trip-timer";
+import { tripTime, type TripTime } from "./trip-time";
 
 const first = <T,>(value: Record<string, T> | null): T | undefined => Object.values(value || {})[0];
 
@@ -18,7 +20,7 @@ function ChildJourney({ student, now, onTrack, onMessage }: { student: AssignedS
   const [driver, setDriver] = useState<Driver>();
   const [route, setRoute] = useState<Route>();
   const [live, setLive] = useState<LiveLocation & { sharing?: boolean }>();
-  const [active, setActive] = useState(false);
+  const [trip, setTrip] = useState<TripTime>();
   const [driverLoading, setDriverLoading] = useState(false);
   const [routeLoading, setRouteLoading] = useState(false);
   const [driverError, setDriverError] = useState("");
@@ -74,22 +76,23 @@ function ChildJourney({ student, now, onTrack, onMessage }: { student: AssignedS
 
   const driverId = student.driverId || route?.driverId;
   useEffect(() => {
-    setLive(undefined); setActive(false);
+    setLive(undefined); setTrip(undefined);
     if (!driverId) return;
     const off = [
       onValue(ref(db, `liveLocations/${driverId}`), snapshot => setLive(snapshot.val() || undefined), () => setLive(undefined)),
-      onValue(ref(db, `tripStatus/${driverId}/active`), snapshot => setActive(snapshot.val() === true), () => setActive(false)),
+      onValue(ref(db, `tripStatus/${driverId}`), snapshot => setTrip(tripTime(snapshot.val())), () => setTrip(undefined)),
     ];
     return () => off.forEach(unsubscribe => unsubscribe());
   }, [driverId]);
 
-  const online = Boolean(active && live?.sharing && live.updatedAt > now - 120000);
+  const online = Boolean(trip?.active && live?.sharing && live.updatedAt > now - 120000);
   return <View style={styles.childCard}>
     <View style={styles.childHeader}>
       <View style={styles.avatar}><Text style={styles.initial}>{student.name?.[0]?.toUpperCase() || "S"}</Text></View>
       <View style={{ flex: 1 }}><Text style={styles.childName}>{student.name}</Text><Text style={s.small}>{student.className} · {student.id}</Text></View>
     </View>
     <View style={styles.statusRow}><BoardingStatus status={student.status} absent={absent} /><View style={styles.liveStatus}><View style={[styles.dot, { backgroundColor: online ? C.green : C.muted }]} /><Text style={styles.liveText}>{online ? "Bus live" : "Bus offline"}</Text></View></View>
+    <TripTimer trip={trip} />
     <Pressable accessibilityRole="button" accessibilityLabel={`${absent ? "Mark present" : "Mark absent today"}: ${student.name}`} disabled={savingAttendance} onPress={toggleAttendance} style={[styles.attendanceButton, absent && { backgroundColor: C.mint }, savingAttendance && { opacity: 0.6 }]}>
       {savingAttendance ? <ActivityIndicator size="small" color={C.green} /> : <><Ionicons name={absent ? "checkmark-circle-outline" : "remove-circle-outline"} size={18} color={absent ? C.green : "#A45B33"} /><Text style={[styles.attendanceText, absent && { color: C.green }]}>{absent ? "Mark present" : "Absent today"}</Text></>}
     </Pressable>

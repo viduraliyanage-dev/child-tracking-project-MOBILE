@@ -8,7 +8,10 @@ Expo account එකෙන් login වෙලා platforms අහන විට Al
 2. Build කරන්න කලින් project settings සකස් කරන්න:
 - mobile/app.json එකේ expo.android.package සහ expo.ios.bundleIdentifier සඳහා unique ID එකක් දෙන්න. උදාහරණයක්: lk.ilama.preschool. දැනට මේ fields දෙක නැහැ. App identifiers
 - Expo dashboard → Project → Environment variables තුළ EXPO_PUBLIC_FIREBASE_* සහ EXPO_PUBLIC_WEB_API_URL values, preview සහ production environments වලට දාන්න. ඔයාගේ .env.local cloud build එකට upload වෙන්නේ නැහැ. පිටත සිට භාවිත කරන app එකට Web API සඳහා public HTTPS URL එකක් යොදන්න. Environment variables
-- Android build එකේ maps වැඩ කරන්න Maps SDK for Android enable කළ Google Maps API key එක expo.android.config.googleMaps.apiKey යටතේ දාන්න. Key එක app package name සහ signing SHA-1 එකට restrict කරන්න. Maps setup
+- Android build එකේ maps වැඩ කරන්න Maps SDK for Android enable කළ Google Maps API key එක expo.android.config.googleMaps.apiKey යටතේ දාන්න. Key එක app package name සහ signing SHA-1 එකට restrict 
+කරන්න. Maps setup
+
+........................................
 3. Android phone එකට install කරන්න APK එක:
 npx eas-cli@latest build --platform android --profile preview
 Keystore එකක් generate කරන්න අහුවොත් Generate new keystore තෝරන්න. Build අවසන් වුණාම දෙන link එකෙන් APK download කරලා install කරන්න. ඔයාගේ preview profile එක APK සඳහා දැනට configure කරලා තියෙනවා.

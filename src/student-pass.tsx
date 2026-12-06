@@ -33,7 +33,7 @@ export function StudentPass({ student }: { student: Student }) {
       </Pressable> : <Text style={s.error}>A student ID is needed to generate this pass.</Text>}
       <Text style={styles.idLabel}>STUDENT ID</Text>
       <Text selectable style={styles.id}>{student.id || "Not assigned"}</Text>
-      {hasId && <View style={styles.hint}><Ionicons name="scan-outline" size={15} color={C.muted} /><Text style={styles.hintText}>Tap the QR code to enlarge</Text></View>}
+      {hasId && <View style={styles.hint}><Ionicons name="scan-outline" size={15} color={C.muted} /><Text style={styles.hintText}>Show this code to your driver at boarding. Tap to enlarge.</Text></View>}
     </View>
     <View style={styles.footer}><Ionicons name="shield-checkmark-outline" size={16} color={C.green} /><Text style={styles.footerText}>Linked to your parent account</Text></View>
     <Modal visible={expanded} animationType="slide" onRequestClose={() => setExpanded(false)}>

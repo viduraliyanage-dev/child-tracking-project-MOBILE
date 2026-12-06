@@ -57,6 +57,15 @@ export default function Login() {
             <Text style={s.roleTitle}>{title}</Text><Text style={s.roleText}>{description}</Text>
           </Pressable>)}
         </View>
+        <View style={x.roleHint} accessibilityLiveRegion="polite">
+          <View style={x.roleHintIcon}>
+            <Ionicons name={selected === "parent" ? "heart-outline" : "navigate-outline"} size={21} color={C.green} />
+          </View>
+          <View style={x.roleHintContent}>
+            <Text style={x.roleHintTitle}>{selected === "parent" ? "Your child's journey, in one place" : "Ready for the school run?"}</Text>
+            <Text style={x.roleHintText}>{selected === "parent" ? "Track the bus, view student passes and stay in touch with your driver." : "View your route, check children on board and share journey updates."}</Text>
+          </View>
+        </View>
         <Text style={s.label}>Approved email</Text>
         <View style={x.field}><Ionicons name="mail-outline" size={19} color={C.muted} /><TextInput accessibilityLabel="Approved email" style={x.input} value={email} onChangeText={setEmail} autoCapitalize="none" autoCorrect={false} keyboardType="email-address" autoComplete="email" placeholder="you@example.com" placeholderTextColor={C.muted} editable={!busy} /></View>
         <Text style={s.label}>{selected === "driver" ? "Password (create one on first login)" : "Password"}</Text>
@@ -85,6 +94,11 @@ const x = StyleSheet.create({
   journeyPill: { position: "absolute", bottom: 13, flexDirection: "row", alignItems: "center", gap: 7, borderRadius: 20, backgroundColor: C.white, paddingHorizontal: 14, paddingVertical: 8 },
   dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: C.green },
   journeyText: { fontSize: 10, fontWeight: "700", color: C.ink },
+  roleHint: { flexDirection: "row", alignItems: "flex-start", gap: 12, backgroundColor: C.white, borderWidth: 1, borderColor: C.line, borderRadius: 18, padding: 14, marginTop: 14 },
+  roleHintIcon: { width: 38, height: 38, borderRadius: 12, backgroundColor: C.mint, alignItems: "center", justifyContent: "center" },
+  roleHintContent: { flex: 1, minWidth: 0 },
+  roleHintTitle: { color: C.ink, fontSize: 13, fontWeight: "700", lineHeight: 19 },
+  roleHintText: { color: C.muted, fontSize: 12, lineHeight: 18, marginTop: 4 },
   field: { flexDirection: "row", alignItems: "center", backgroundColor: C.white, borderWidth: 1, borderColor: C.line, borderRadius: 16, paddingLeft: 16, minHeight: 54, gap: 10 },
   input: { flex: 1, minWidth: 0, height: 54, color: C.ink, fontSize: 14, paddingRight: 12 },
   eye: { padding: 14 },

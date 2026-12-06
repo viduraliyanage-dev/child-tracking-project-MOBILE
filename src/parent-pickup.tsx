@@ -29,7 +29,11 @@ export function ParentPickup({ parentUid, parentName, routeId, studentIds, picku
     if (locked.current) throw new Error("A location save is already in progress.");
     locked.current = true; setSaving(true); setFeedback(""); setFailed(false);
     try {
-      if (!routeId || !parentUid) throw new Error("No route is assigned to this child.");
+      if (!routeId || !parentUid) throw new Error({!routeId ? (
+  <Text style={s.error}>
+    Ask the nursery to assign a route before setting this child's pickup location.
+  </Text>
+) : null});
       if (selected && !isCoordinate(selected)) throw new Error("Choose a valid pickup location.");
       const point = selected ? { lat: selected.lat, lng: selected.lng, updatedAt: Date.now() } : await currentGps();
       await set(ref(db, `routePickupLocations/${routeId}/${parentUid}`), { ...point, parentName, routeId, studentIds });
